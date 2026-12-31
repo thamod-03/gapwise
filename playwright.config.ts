@@ -10,7 +10,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: url, trace: 'on-first-retry' },
+  use: { baseURL: url, actionTimeout: 5_000, trace: 'on-first-retry' },
   projects: [
     { name: 'iphone', use: devices['iPhone 15'] },
     { name: 'android', use: devices['Pixel 7'] },

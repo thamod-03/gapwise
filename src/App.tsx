@@ -1,35 +1,31 @@
-import { InstallHelp } from './components/InstallHelp';
-import { UpcomingDays } from './components/UpcomingDays';
-import { useToday } from './lib/useToday';
+import { useEffect } from 'react';
+import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ModulePage } from './features/modules/ModulePage';
+import { ModulesPage } from './features/modules/ModulesPage';
+import { TodayPage } from './features/today/TodayPage';
 
 export function App() {
-  const today = useToday();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
     <>
-      <header>
-        <div className="wrap">
-          <p className="brand">Gapwise</p>
-          <h1>
-            {today.toLocaleDateString('en-GB', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-            })}
-          </h1>
-        </div>
-      </header>
-      <main className="wrap">
-        <UpcomingDays today={today} />
-        <section>
-          <h2>No study plan yet</h2>
-          <p>
-            Your plan will appear here once you can add modules and exams. Modules are the
-            next feature to be built.
-          </p>
-        </section>
-        <InstallHelp />
-      </main>
+      <ErrorBoundary>
+        <Routes>
+          <Route path="/" element={<TodayPage />} />
+          <Route path="/modules" element={<ModulesPage />} />
+          <Route path="/modules/:moduleId" element={<ModulePage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </ErrorBoundary>
+      <nav aria-label="Main">
+        <NavLink to="/">Today</NavLink>
+        <NavLink to="/modules">Modules</NavLink>
+      </nav>
     </>
   );
 }
