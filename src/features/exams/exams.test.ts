@@ -40,6 +40,7 @@ describe('schedule', () => {
 
     await expect(save('')).rejects.toThrow('Choose a date');
     await expect(save('2026-01-06')).rejects.toThrow('passed');
+    await expect(save('9999-01-06')).rejects.toThrow('years away');
     await save(today);
     expect(await db.exams.count()).toBe(1);
   });

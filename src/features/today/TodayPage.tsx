@@ -100,6 +100,13 @@ export function TodayPage() {
           )}
         </section>
       )}
+      <section>
+        <h2>Keep your data safe</h2>
+        <p>
+          Everything is saved only on this device.{' '}
+          <Link to="/backup">Back up or restore</Link>
+        </p>
+      </section>
       <InstallHelp />
     </Page>
   );

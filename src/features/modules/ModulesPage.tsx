@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
 import { Page } from '../../components/Page';
+import { keepStorage } from '../../lib/keepStorage';
 import { ModuleForm } from './ModuleForm';
 import {
   addModule,
@@ -17,8 +18,7 @@ function topicSummary({ topicCount, topicsLeft }: ModuleSummary): string {
 
 async function saveModule(details: ModuleDetails) {
   await addModule(details);
-  // Asks the browser not to clear saved data when the device runs low on space.
-  void navigator.storage?.persist?.().catch(() => false);
+  keepStorage();
 }
 
 export function ModulesPage() {
