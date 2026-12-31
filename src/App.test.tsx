@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { db } from './db/db';
+import { saveExam } from './features/exams/examStore';
 import { addModule, addTopics } from './features/modules/moduleStore';
 
 function open(path = '/') {
@@ -49,6 +50,55 @@ describe('Today', () => {
     open();
 
     expect(await screen.findByRole('link', { name: 'Statistics' })).toBeVisible();
+  });
+});
+
+describe('Exams', () => {
+  const now = new Date(2026, 11, 31, 10);
+  const fakeDate = () => vi.useFakeTimers({ now, toFake: ['Date'] });
+
+  it('adds a tentative date, then confirms it', async () => {
+    fakeDate();
+    await addModule({ name: 'Networks', confidence: 3 });
+    open('/exams');
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Networks date' }));
+    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2027-01-05' } });
+    click('Save');
+    expect(
+      await screen.findByText('Tuesday 5 January, in 5 days (tentative)'),
+    ).toBeVisible();
+
+    click('Change Networks date');
+    fireEvent.click(screen.getByLabelText('Date is confirmed'));
+    click('Save');
+    expect(await screen.findByText('Tuesday 5 January, in 5 days')).toBeVisible();
+  });
+
+  it('shows gaps between upcoming exams and keeps finished ones apart', async () => {
+    fakeDate();
+    for (const [name, date] of [
+      ['Networks', '2027-01-05'],
+      ['Databases', '2027-01-08'],
+      ['Statistics', '2026-12-29'],
+    ] as const) {
+      const id = await addModule({ name, confidence: 3 });
+      await saveExam(id, { date, time: '', confirmed: true }, '2026-12-01');
+    }
+    open('/exams');
+
+    expect(await screen.findByText('2 free days between')).toBeVisible();
+    expect(screen.getAllByText(/free day/)).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Finished' })).toBeVisible();
+  });
+
+  it('shows the next exam and marks its day on Today', async () => {
+    fakeDate();
+    const id = await addModule({ name: 'Networks', confidence: 3 });
+    await saveExam(id, { date: '2027-01-05', time: '', confirmed: true }, '2026-12-31');
+    open();
+
+    expect(await screen.findByText(/Tuesday 5 January, in 5 days/)).toBeVisible();
+    expect(screen.getByText('Exam').closest('li')).toHaveTextContent('Tue5');
   });
 });
 
