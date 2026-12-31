@@ -3,7 +3,7 @@
 One feature per pull request, in this order. Features 1 to 5 are the first usable version.
 
 1. **Project setup** (done): installable offline shell, tests, CI, deployment
-2. **Modules and topics**: add, edit, delete, set confidence from 1 to 5
+2. **Modules and topics** (done): add, edit, delete, set confidence from 1 to 5
 3. **Exams**: date and time, marked tentative or confirmed
 4. **Plan generator**: daily sessions from exam gaps, confidence and free hours
 5. **Today screen**: tick off sessions, replan missed ones
