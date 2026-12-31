@@ -4,6 +4,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { ExamsPage } from './features/exams/ExamsPage';
 import { ModulePage } from './features/modules/ModulePage';
 import { ModulesPage } from './features/modules/ModulesPage';
+import { PlanPage } from './features/plan/PlanPage';
 import { TodayPage } from './features/today/TodayPage';
 
 export function App() {
@@ -18,6 +19,7 @@ export function App() {
       <ErrorBoundary>
         <Routes>
           <Route path="/" element={<TodayPage />} />
+          <Route path="/plan" element={<PlanPage />} />
           <Route path="/modules" element={<ModulesPage />} />
           <Route path="/modules/:moduleId" element={<ModulePage />} />
           <Route path="/exams" element={<ExamsPage />} />
@@ -26,6 +28,7 @@ export function App() {
       </ErrorBoundary>
       <nav aria-label="Main">
         <NavLink to="/">Today</NavLink>
+        <NavLink to="/plan">Plan</NavLink>
         <NavLink to="/modules">Modules</NavLink>
         <NavLink to="/exams">Exams</NavLink>
       </nav>
