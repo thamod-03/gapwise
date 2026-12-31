@@ -7,7 +7,7 @@ const tasks: Record<Session['task'], string> = {
 };
 
 export function describeSession({ topics, task }: Session): string {
-  return topics.length > 0 ? topics.join(', ') : tasks[task];
+  return topics.length > 0 ? topics.map((topic) => topic.name).join(', ') : tasks[task];
 }
 
 export interface SessionGroup {

@@ -36,11 +36,25 @@ export interface StudySettings {
   dayHours: Record<string, number>;
 }
 
+/** A study session the person ticked off. */
+export interface DoneSession {
+  id: string;
+  /** Local date as YYYY-MM-DD. */
+  date: string;
+  moduleId: string;
+  /** Topics it covered. Empty for past papers, revision and notes. */
+  topicIds: string[];
+  task: 'notes' | 'practice' | 'revise';
+  /** Its place on that day's list, to tell similar sessions apart. */
+  slot: number;
+}
+
 export const db = new Dexie('gapwise') as Dexie & {
   modules: EntityTable<Module, 'id'>;
   topics: EntityTable<Topic, 'id'>;
   exams: EntityTable<Exam, 'moduleId'>;
   settings: EntityTable<StudySettings, 'id'>;
+  doneSessions: EntityTable<DoneSession, 'id'>;
 };
 
 // People have real data in this database. To change it, add a version; never edit an old one.
@@ -56,4 +70,8 @@ db.version(2).stores({
 db.version(3).stores({
   topics: 'id, moduleId, position',
   settings: 'id',
+});
+
+db.version(4).stores({
+  doneSessions: 'id, date, moduleId',
 });

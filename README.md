@@ -3,7 +3,7 @@
 Offline-first exam planner PWA for university students. It will turn an exam timetable
 into a daily study plan, using the gaps between exams, and replan when days are missed.
 
-**Status:** early development. You can list modules, topics and exam dates, get a daily study plan, and it works offline. See the
+**Status:** early development. You can list modules, topics and exam dates, get a daily study plan and tick off sessions, and it works offline. See the
 [roadmap](docs/roadmap.md) for what comes next.
 
 ## Run it

@@ -51,8 +51,10 @@ export function updateModule(id: string, details: ModuleDetails): Promise<void> 
 }
 
 export function deleteModule(id: string): Promise<void> {
-  return db.transaction('rw', db.modules, db.topics, db.exams, async () => {
+  const tables = [db.modules, db.topics, db.exams, db.doneSessions];
+  return db.transaction('rw', tables, async () => {
     await db.topics.where({ moduleId: id }).delete();
+    await db.doneSessions.where({ moduleId: id }).delete();
     await db.exams.delete(id);
     await db.modules.delete(id);
   });

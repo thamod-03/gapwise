@@ -15,9 +15,9 @@ it('follows changes to topics, exam dates and hours', async () => {
   const [routing] = await listTopics(id);
   await setTopicDone(routing!.id, true);
   let plan = await getPlan(now);
-  expect(plan.days.flatMap((day) => day.sessions).flatMap((s) => s.topics)).toEqual([
-    'Switching',
-  ]);
+  expect(plan.days.flatMap((day) => day.sessions).flatMap((s) => s.topics)).toMatchObject(
+    [{ name: 'Switching' }],
+  );
 
   await setExam('2027-01-06');
   await saveStudyTime({ hoursPerDay: 4 });

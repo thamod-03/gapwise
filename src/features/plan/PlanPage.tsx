@@ -77,7 +77,7 @@ export function PlanPage() {
   const { error, submit } = useSubmit();
   if (!plan) return <Page title="Plan" />;
 
-  const { days, settings, undated } = plan;
+  const { days, settings, undated, tooFull } = plan;
   const shown = showAll ? days : days.slice(0, daysShownAtFirst);
 
   return (
@@ -117,6 +117,12 @@ export function PlanPage() {
         <p className="hint">Hours include short breaks. Exam days are planned at half.</p>
         {error && <p role="alert">{error}</p>}
       </section>
+      {tooFull.length > 0 && (
+        <p className="warning">
+          Not enough time to cover every topic in {tooFull.join(', ')} before the exam.
+          Add study hours, or tick off topics you can skip.
+        </p>
+      )}
       {undated.length > 0 && (
         <p>
           Not in the plan yet: {undated.join(', ')}.{' '}

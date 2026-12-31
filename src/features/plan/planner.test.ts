@@ -11,8 +11,11 @@ const exam = (name: string, examDate: string, extra: Partial<PlanModule> = {}) =
   examDate,
   hasTopics: true,
   topicsLeft: [],
+  sessionsDone: 0,
   ...extra,
 });
+
+const topics = (...list: string[]) => list.map((name) => ({ id: name, name }));
 
 const names = (day?: PlanDay) => day?.sessions.map((session) => session.name);
 const sessionsFor = (plan: PlanDay[], name: string) =>
@@ -89,8 +92,22 @@ describe('buildPlan', () => {
     );
   });
 
+  it('makes up for sessions missed on earlier days', () => {
+    const plan = buildPlan(
+      [
+        exam('Kept up', '2027-01-06', { sessionsDone: 10 }),
+        exam('Missed', '2027-01-06', { sessionsDone: 2 }),
+      ],
+      time,
+      today,
+    );
+    const extra =
+      sessionsFor(plan, 'Missed').length - sessionsFor(plan, 'Kept up').length;
+    expect(extra).toBe(8);
+  });
+
   it('plans topics once each, in order, and keeps the last day for revision', () => {
-    const topicsLeft = ['1', '2', '3', '4'];
+    const topicsLeft = topics('1', '2', '3', '4');
     const plan = buildPlan([exam('A', '2027-01-02', { topicsLeft })], time, today);
 
     expect(plan[0]?.sessions.flatMap((session) => session.topics)).toEqual(topicsLeft);
@@ -98,7 +115,7 @@ describe('buildPlan', () => {
   });
 
   it('spreads topics evenly when there are more than sessions', () => {
-    const topicsLeft = Array.from({ length: 20 }, (_, i) => `T${i}`);
+    const topicsLeft = topics(...Array.from({ length: 20 }, (_, i) => `T${i}`));
     const plan = buildPlan([exam('A', '2027-01-02', { topicsLeft })], time, today);
     const sizes = sessionsFor(plan, 'A').map((session) => session.topics.length);
 
@@ -131,7 +148,9 @@ describe('buildPlan', () => {
       const modules = Array.from({ length: 1 + random(7) }, (_, i) =>
         exam(`M${i}`, `2027-01-${String(1 + random(20)).padStart(2, '0')}`, {
           confidence: 1 + random(5),
-          topicsLeft: Array.from({ length: random(15) }, (_, t) => `M${i}-${t}`),
+          topicsLeft: topics(
+            ...Array.from({ length: random(15) }, (_, t) => `M${i}-${t}`),
+          ),
         }),
       );
       const plan = buildPlan(modules, time, today);

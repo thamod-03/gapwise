@@ -111,7 +111,7 @@ describe('Plan', () => {
     await addTopics(id, 'Routing');
     await saveExam(id, { date: '2027-01-02', time: '', confirmed: false }, '2026-12-31');
     open();
-    expect(await screen.findAllByRole('link', { name: /^Networks./ })).toHaveLength(6);
+    expect(await screen.findAllByRole('checkbox', { name: /^Networks/ })).toHaveLength(6);
     expect(screen.getByText('Routing')).toBeVisible();
 
     fireEvent.click(screen.getByRole('link', { name: 'Plan' }));
@@ -120,6 +120,26 @@ describe('Plan', () => {
     expect(await screen.findByText('No study planned')).toBeVisible();
     fireEvent.change(hours, { target: { value: 'usual' } });
     expect(await screen.findAllByText('Networks, 6 sessions')).toHaveLength(2);
+  });
+
+  it('ticks sessions off and counts them', async () => {
+    vi.useFakeTimers({ now, toFake: ['Date'] });
+    const id = await addModule({ name: 'Networks', confidence: 3 });
+    await saveExam(id, { date: '2027-01-01', time: '', confirmed: false }, '2026-12-31');
+    open();
+    const boxes = await screen.findAllByRole('checkbox', { name: /^Networks/ });
+    expect(screen.getByText('0 of 6 done')).toBeVisible();
+
+    // A double tap must not record the session twice.
+    fireEvent.click(boxes[0]!);
+    fireEvent.click(boxes[0]!);
+    expect(await screen.findByText('1 of 6 done')).toBeVisible();
+    expect(await db.doneSessions.count()).toBe(1);
+
+    fireEvent.click(boxes[0]!);
+    expect(await screen.findByText('0 of 6 done')).toBeVisible();
+    for (const box of boxes) fireEvent.click(box);
+    expect(await screen.findByText('All 6 done for today')).toBeVisible();
   });
 
   it('changes the normal hours and says which modules are left out', async () => {
