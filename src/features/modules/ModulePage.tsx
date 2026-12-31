@@ -3,7 +3,9 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Page } from '../../components/Page';
 import { db } from '../../db/db';
+import { useToday } from '../../lib/useToday';
 import { useSubmit } from '../../lib/useSubmit';
+import { describeExam } from '../exams/examText';
 import { ModuleForm } from './ModuleForm';
 import { addTopics, deleteModule, listTopics, updateModule } from './moduleStore';
 import { TopicItem } from './TopicItem';
@@ -46,13 +48,21 @@ export function ModulePage() {
   );
   const topics = useLiveQuery(() => listTopics(moduleId), [moduleId]);
 
+  const exam = useLiveQuery(
+    async () => (await db.exams.get(moduleId)) ?? null,
+    [moduleId],
+  );
+  const today = useToday();
+
   const back = <Link to="/modules">All modules</Link>;
   if (module === null) return <Page title="Module not found" above={back} />;
-  if (!module || !topics) return null;
+  if (!module || !topics || exam === undefined) return null;
 
   async function handleDelete() {
     if (
-      !window.confirm(`Delete ${module?.name} and its topics? This cannot be undone.`)
+      !window.confirm(
+        `Delete ${module?.name} and everything in it? This cannot be undone.`,
+      )
     ) {
       return;
     }
@@ -77,6 +87,10 @@ export function ModulePage() {
         ) : (
           <>
             <p>Confidence {module.confidence} of 5</p>
+            <p>
+              {exam ? `Exam ${describeExam(exam, today)}. ` : 'No exam date yet. '}
+              <Link to="/exams">{exam ? 'All exams' : 'Add one'}</Link>
+            </p>
             {error && <p role="alert">{error}</p>}
             <div className="actions">
               <button type="button" onClick={() => setEditing(true)}>

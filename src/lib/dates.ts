@@ -12,3 +12,14 @@ export function nextDays(from: Date, count: number): Date[] {
     (_, i) => new Date(from.getFullYear(), from.getMonth(), from.getDate() + i),
   );
 }
+
+/** Midnight local time on a YYYY-MM-DD date. */
+export function fromDateKey(key: string): Date {
+  const [year = 0, month = 1, day = 1] = key.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+/** Calendar days from one YYYY-MM-DD date to another, unaffected by clock changes. */
+export function daysBetween(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / 86_400_000;
+}

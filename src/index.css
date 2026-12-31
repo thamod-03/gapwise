@@ -89,6 +89,15 @@ section > p {
   color: #211532;
 }
 
+.days .exam {
+  background: var(--brand);
+  color: #fff;
+}
+
+.days .exam[aria-current] {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
 .days span,
 .days strong {
   display: block;
@@ -159,7 +168,8 @@ a {
   color: var(--link);
 }
 
-ul {
+ul,
+.exams {
   display: grid;
   gap: 0.5rem;
   margin: 0;
@@ -235,6 +245,7 @@ legend {
 }
 
 form > input,
+.pair input,
 textarea {
   width: 100%;
   min-height: 2.75rem;
@@ -335,4 +346,56 @@ nav a.active {
   color: var(--link);
   font-weight: 700;
   box-shadow: inset 0 3px var(--link);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.pair label {
+  font-weight: 600;
+}
+
+/* Safari on iPhone lets date and time fields grow past their column otherwise. */
+.pair input {
+  display: block;
+  min-width: 0;
+  margin-top: 0.5rem;
+  appearance: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+}
+
+.check input {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.exams .item {
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.exams p {
+  margin: 0;
+}
+
+.exams form {
+  margin-top: 0.75rem;
+}
+
+.exams .gap {
+  padding: 0.25rem 1rem 0.75rem;
+  font-weight: 600;
 }

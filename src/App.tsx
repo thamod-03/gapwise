@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ExamsPage } from './features/exams/ExamsPage';
 import { ModulePage } from './features/modules/ModulePage';
 import { ModulesPage } from './features/modules/ModulesPage';
 import { TodayPage } from './features/today/TodayPage';
@@ -19,12 +20,14 @@ export function App() {
           <Route path="/" element={<TodayPage />} />
           <Route path="/modules" element={<ModulesPage />} />
           <Route path="/modules/:moduleId" element={<ModulePage />} />
+          <Route path="/exams" element={<ExamsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </ErrorBoundary>
       <nav aria-label="Main">
         <NavLink to="/">Today</NavLink>
         <NavLink to="/modules">Modules</NavLink>
+        <NavLink to="/exams">Exams</NavLink>
       </nav>
     </>
   );
