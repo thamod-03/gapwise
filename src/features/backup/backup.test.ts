@@ -80,9 +80,17 @@ describe('parseBackup', () => {
       { ...good, exams: [{ ...exam, time: '9am' }] },
       { ...good, settings: [{ ...settings, sessionMinutes: 0 }] },
       { ...good, settings: [{ ...settings, dayHours: { '2027-01-01': 'lots' } }] },
+      { ...good, settings: [{ ...settings, startTime: '25:00' }] },
       { ...good, savedAt: 'yesterday' },
     ];
     for (const file of damaged) expect(() => parse(file)).toThrow('damaged');
+  });
+
+  it('reads backups made before the start time was a setting', async () => {
+    const good = await fillEverything();
+    const settings = { id: 'study', hoursPerDay: 4, sessionMinutes: 50, dayHours: {} };
+    await restoreBackup(parse({ ...good, settings: [settings] }));
+    expect((await getPlan(now)).settings).toEqual({ ...settings, startTime: '09:00' });
   });
 
   it('leaves out fields it does not know', async () => {

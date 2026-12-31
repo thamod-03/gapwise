@@ -34,6 +34,8 @@ export interface StudySettings {
   sessionMinutes: number;
   /** Hours for single days, by YYYY-MM-DD. */
   dayHours: Record<string, number>;
+  /** When study starts, as HH:MM. Missing in rows saved before calendar export. */
+  startTime?: string;
 }
 
 /** A study session the person ticked off. */

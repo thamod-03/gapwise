@@ -114,7 +114,10 @@ export function PlanPage() {
             </select>
           </label>
         </div>
-        <p className="hint">Hours include short breaks. Exam days are planned at half.</p>
+        <p className="hint">
+          Hours include short breaks. Exam days are planned at half.{' '}
+          {days.length > 0 && <Link to="/calendar">Get reminders in your calendar</Link>}
+        </p>
         {error && <p role="alert">{error}</p>}
       </section>
       {tooFull.length > 0 && (

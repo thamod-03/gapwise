@@ -255,6 +255,7 @@ legend {
 
 form > input,
 .pair input,
+.field input,
 select,
 textarea {
   width: 100%;
@@ -364,13 +365,15 @@ nav a.active {
   gap: 0.75rem;
 }
 
-.pair label {
+.pair label,
+.field label {
   font-weight: 600;
 }
 
 /* Safari on iPhone lets date and time fields grow past their column otherwise. */
 .pair input,
-.pair select {
+.pair select,
+.field input {
   display: block;
   min-width: 0;
   margin-top: 0.5rem;
@@ -517,4 +520,9 @@ progress::-moz-progress-bar {
   margin: 0;
   color: var(--error);
   font-weight: 600;
+}
+
+.field {
+  max-width: 12rem;
+  margin-top: 0.75rem;
 }
