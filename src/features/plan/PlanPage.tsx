@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Page } from '../../components/Page';
+import { toneClass } from '../../lib/colours';
 import { fromDateKey } from '../../lib/dates';
 import { useSubmit } from '../../lib/useSubmit';
 import { useToday } from '../../lib/useToday';
@@ -21,7 +22,14 @@ const hourOptions = hourChoices.map((hours) => (
   </option>
 ));
 
-function DayPlan({ day, custom }: { day: PlanDay; custom: boolean }) {
+interface DayPlanProps {
+  day: PlanDay;
+  /** Whether this day has its own hours. */
+  custom: boolean;
+  colours: Record<string, number>;
+}
+
+function DayPlan({ day, custom, colours }: DayPlanProps) {
   const { error, submit } = useSubmit();
   const formatDate = (weekday: 'short' | 'long') =>
     fromDateKey(day.date).toLocaleDateString('en-GB', {
@@ -31,8 +39,8 @@ function DayPlan({ day, custom }: { day: PlanDay; custom: boolean }) {
     });
 
   return (
-    <li>
-      <div className="day-head">
+    <li className="card">
+      <div className="head">
         <h3>{formatDate('short')}</h3>
         <select
           aria-label={`Study time on ${formatDate('long')}`}
@@ -57,12 +65,14 @@ function DayPlan({ day, custom }: { day: PlanDay; custom: boolean }) {
         </p>
       ))}
       {groupSessions(day.sessions).map((group) => (
-        <p key={group.moduleId}>
+        <p
+          key={group.moduleId}
+          className={`tinted ${toneClass(colours[group.moduleId])}`}
+        >
           <strong>
             {group.name}, {group.count} {group.count === 1 ? 'session' : 'sessions'}
           </strong>
-          <br />
-          {group.work.join('; ')}
+          <small>{group.work.join('; ')}</small>
         </p>
       ))}
       {day.sessions.length === 0 && <p>No study planned</p>}
@@ -82,7 +92,7 @@ export function PlanPage() {
 
   return (
     <Page title="Plan">
-      <section>
+      <section className="card">
         <h2>Your study time</h2>
         <div className="pair">
           <label>
@@ -135,9 +145,14 @@ export function PlanPage() {
       {days.length > 0 ? (
         <section>
           <h2>Day by day</h2>
-          <ol className="plan">
+          <ol className="stack plan">
             {shown.map((day) => (
-              <DayPlan key={day.date} day={day} custom={day.date in settings.dayHours} />
+              <DayPlan
+                key={day.date}
+                day={day}
+                custom={day.date in settings.dayHours}
+                colours={plan.colours}
+              />
             ))}
           </ol>
           {shown.length < days.length && (

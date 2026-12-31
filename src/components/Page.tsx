@@ -1,22 +1,34 @@
+import { ArrowLeft } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
+import { Link } from 'react-router';
 
 interface PageProps {
   title: string;
-  /** Shown above the title, such as a link back. */
-  above?: ReactNode;
+  /** A small line above the title. */
+  above?: string;
+  /** Where the link above the title goes, for screens inside another. */
+  back?: { to: string; label: string };
+  /** Colours the header to match a module. */
+  tone?: string;
   children?: ReactNode;
 }
 
-export function Page({ title, above, children }: PageProps) {
+export function Page({ title, above, back, tone, children }: PageProps) {
   useEffect(() => {
     document.title = `${title} - Gapwise`;
   }, [title]);
 
   return (
     <>
-      <header>
+      <header className={tone && `tinted ${tone}`}>
         <div className="wrap">
-          <p className="above">{above ?? 'Gapwise'}</p>
+          {back && (
+            <Link to={back.to} className="back">
+              <ArrowLeft aria-hidden />
+              {back.label}
+            </Link>
+          )}
+          {above && <p>{above}</p>}
           <h1>{title}</h1>
         </div>
       </header>

@@ -6,6 +6,7 @@ import {
   type StudySettings,
   type Topic,
 } from '../../db/db';
+import { COLOUR_COUNT, fillColours } from '../../lib/colours';
 import { InputError } from '../../lib/errors';
 
 /** Raise this when the file's shape changes, and keep reading the older shapes. */
@@ -42,7 +43,7 @@ export function createBackup(): Promise<Backup> {
 export function restoreBackup(backup: Backup): Promise<void> {
   return db.transaction('rw', tables, async () => {
     await Promise.all(tables.map((table) => table.clear()));
-    await db.modules.bulkAdd(backup.modules);
+    await db.modules.bulkAdd(fillColours(backup.modules));
     await db.topics.bulkAdd(backup.topics);
     await db.exams.bulkAdd(backup.exams);
     await db.settings.bulkAdd(backup.settings);
@@ -85,7 +86,13 @@ const date = matches(/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/);
 
 /** Every field of every table. Rows are rebuilt from these, so nothing else gets in. */
 const fields = {
-  modules: { id: filled, name: filled, confidence: oneOf(1, 2, 3, 4, 5) },
+  modules: {
+    id: filled,
+    name: filled,
+    confidence: oneOf(1, 2, 3, 4, 5),
+    // Missing in backups made before modules had colours.
+    colour: optional(oneOf(...Array(COLOUR_COUNT).keys())),
+  },
   topics: {
     id: filled,
     moduleId: filled,

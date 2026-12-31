@@ -34,7 +34,7 @@ function CalendarExport({ plan }: { plan: CurrentPlan }) {
 
   return (
     <>
-      <section>
+      <section className="card">
         <h2>Make a calendar file</h2>
         <p>It has alerts before each exam and before each day&apos;s study.</p>
         <div className="field">
@@ -57,7 +57,7 @@ function CalendarExport({ plan }: { plan: CurrentPlan }) {
         <div role="status">{message}</div>
         {error && <p role="alert">{error}</p>}
       </section>
-      <section>
+      <section className="card">
         <h2>Add it to your calendar</h2>
         <dl>
           <dt>iPhone</dt>
@@ -85,7 +85,7 @@ export function CalendarPage() {
   const plan = useLiveQuery(() => getPlan(today), [today]);
 
   return (
-    <Page title="Reminders" above={<Link to="/plan">Plan</Link>}>
+    <Page title="Reminders" back={{ to: '/plan', label: 'Plan' }}>
       {plan &&
         (plan.days.length > 0 ? (
           <CalendarExport plan={plan} />

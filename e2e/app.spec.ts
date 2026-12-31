@@ -37,4 +37,8 @@ test('opens offline after the first visit', async ({ page, context, browserName 
   await page.reload();
 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const fonts = await page.evaluate(async () =>
+    (await document.fonts.load('16px "Figtree Variable"')).map((font) => font.status),
+  );
+  expect(new Set(fonts)).toEqual(new Set(['loaded']));
 });

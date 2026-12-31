@@ -22,12 +22,12 @@ describe('Today', () => {
   const fakeClock = (now: Date) =>
     vi.useFakeTimers({ now, toFake: ['Date', 'setInterval', 'clearInterval'] });
 
-  it('shows today and the next two weeks', () => {
+  it('shows today and the next two weeks', async () => {
     fakeClock(new Date(2026, 11, 31, 10));
     open();
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Thursday');
-    expect(screen.getAllByRole('listitem')).toHaveLength(14);
+    expect(screen.getByText('Thursday 31 December')).toBeVisible();
+    expect(await screen.findAllByRole('listitem')).toHaveLength(14);
   });
 
   it('moves to the new day when left open past midnight', () => {
@@ -35,13 +35,14 @@ describe('Today', () => {
     open();
     act(() => vi.advanceTimersByTime(60_000));
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('1 January');
+    expect(screen.getByText('Friday 1 January')).toBeVisible();
   });
 
-  it('hides the install steps once installed', () => {
+  it('hides the install steps once installed', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     open();
 
+    await screen.findByRole('heading', { name: 'Next two weeks' });
     expect(screen.queryByText('Put Gapwise on your phone')).not.toBeInTheDocument();
   });
 
@@ -98,7 +99,8 @@ describe('Exams', () => {
     await saveExam(id, { date: '2027-01-05', time: '', confirmed: true }, '2026-12-31');
     open();
 
-    expect(await screen.findByText(/Tuesday 5 January, in 5 days/)).toBeVisible();
+    const hero = await screen.findByRole('link', { name: /Next exam/ });
+    expect(hero).toHaveTextContent('in 5 daysNetworksTuesday 5 January');
     expect(screen.getByText('Exam').closest('li')).toHaveTextContent('Tue5');
   });
 });
@@ -112,7 +114,7 @@ describe('Plan', () => {
     await addTopics(id, 'Routing');
     await saveExam(id, { date: '2027-01-02', time: '', confirmed: false }, '2026-12-31');
     open();
-    expect(await screen.findAllByRole('checkbox', { name: /^Networks/ })).toHaveLength(6);
+    expect(await screen.findAllByRole('checkbox', { name: /Networks/ })).toHaveLength(6);
     expect(screen.getByText('Routing')).toBeVisible();
 
     fireEvent.click(screen.getByRole('link', { name: 'Plan' }));
@@ -128,7 +130,7 @@ describe('Plan', () => {
     const id = await addModule({ name: 'Networks', confidence: 3 });
     await saveExam(id, { date: '2027-01-01', time: '', confirmed: false }, '2026-12-31');
     open();
-    const boxes = await screen.findAllByRole('checkbox', { name: /^Networks/ });
+    const boxes = await screen.findAllByRole('checkbox', { name: /Networks/ });
     expect(screen.getByText('0 of 6 done')).toBeVisible();
 
     // A double tap must not record the session twice.
@@ -213,7 +215,7 @@ describe('Backup', () => {
 describe('Modules', () => {
   it('adds a module and clears the form for the next one', async () => {
     open('/modules');
-    fireEvent.change(screen.getByLabelText('Module name'), {
+    fireEvent.change(await screen.findByLabelText('Module name'), {
       target: { value: 'Networks' },
     });
     fireEvent.click(screen.getByRole('radio', { name: '2' }));
@@ -228,7 +230,7 @@ describe('Modules', () => {
   it('explains a rejected name and keeps what was typed', async () => {
     await addModule({ name: 'Networks', confidence: 3 });
     open('/modules');
-    fireEvent.change(screen.getByLabelText('Module name'), {
+    fireEvent.change(await screen.findByLabelText('Module name'), {
       target: { value: 'networks' },
     });
     click('Add module');

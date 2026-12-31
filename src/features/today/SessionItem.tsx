@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { toneClass } from '../../lib/colours';
 import { useSubmit } from '../../lib/useSubmit';
 import type { TodaySession } from '../plan/doneSessions';
 import { tickSession, untickSession } from '../plan/planStore';
@@ -9,9 +10,10 @@ interface SessionItemProps {
   slot: number;
   /** Today as YYYY-MM-DD. */
   date: string;
+  colour?: number;
 }
 
-export function SessionItem({ session, slot, date }: SessionItemProps) {
+export function SessionItem({ session, slot, date, colour }: SessionItemProps) {
   const { error, submit } = useSubmit();
   const saving = useRef(false);
   // Shows a tick at once. It lasts until storage hands back a newer copy of the session.
@@ -32,17 +34,17 @@ export function SessionItem({ session, slot, date }: SessionItemProps) {
   }
 
   return (
-    <li>
+    <li className={`session tinted ${toneClass(colour)}`}>
       <label>
+        <span>
+          <strong>{describeSession(session)}</strong>
+          <small>{session.name}</small>
+        </span>
         <input
           type="checkbox"
           checked={done}
           onChange={(event) => void handleTick(event.target.checked)}
         />
-        <span>
-          <strong>{session.name}</strong>
-          <span>{describeSession(session)}</span>
-        </span>
       </label>
       {error && <p role="alert">{error}</p>}
     </li>

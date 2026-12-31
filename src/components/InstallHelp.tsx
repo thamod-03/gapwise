@@ -4,7 +4,7 @@ export function InstallHelp() {
   if (isInstalled()) return null;
 
   return (
-    <section>
+    <section className="card">
       <h2>Put Gapwise on your phone</h2>
       <dl>
         <dt>iPhone</dt>

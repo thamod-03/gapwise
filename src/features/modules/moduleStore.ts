@@ -1,7 +1,8 @@
 import { db, type Module, type Topic } from '../../db/db';
+import { nextColour } from '../../lib/colours';
 import { InputError } from '../../lib/errors';
 
-export type ModuleDetails = Omit<Module, 'id'>;
+export type ModuleDetails = Pick<Module, 'name' | 'confidence'>;
 export type ModuleSummary = Module & { topicCount: number; topicsLeft: number };
 
 const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -39,14 +40,22 @@ export function listModules(): Promise<ModuleSummary[]> {
 export function addModule(details: ModuleDetails): Promise<string> {
   return db.transaction('rw', db.modules, async () => {
     const name = await checkModuleName(details.name);
-    return db.modules.add({ ...details, id: crypto.randomUUID(), name });
+    const colour = nextColour(
+      (await db.modules.toArray()).map((module) => module.colour),
+    );
+    return db.modules.add({
+      id: crypto.randomUUID(),
+      name,
+      confidence: details.confidence,
+      colour,
+    });
   });
 }
 
 export function updateModule(id: string, details: ModuleDetails): Promise<void> {
   return db.transaction('rw', db.modules, async () => {
     const name = await checkModuleName(details.name, id);
-    await db.modules.update(id, { ...details, name });
+    await db.modules.update(id, { name, confidence: details.confidence });
   });
 }
 

@@ -1,3 +1,4 @@
+import { BookOpen, CalendarDays, GraduationCap, House } from 'lucide-react';
 import { useEffect } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -8,6 +9,13 @@ import { ModulePage } from './features/modules/ModulePage';
 import { ModulesPage } from './features/modules/ModulesPage';
 import { PlanPage } from './features/plan/PlanPage';
 import { TodayPage } from './features/today/TodayPage';
+
+const tabs = [
+  { to: '/', label: 'Today', icon: House },
+  { to: '/plan', label: 'Plan', icon: CalendarDays },
+  { to: '/modules', label: 'Modules', icon: BookOpen },
+  { to: '/exams', label: 'Exams', icon: GraduationCap },
+];
 
 export function App() {
   const { pathname } = useLocation();
@@ -31,10 +39,12 @@ export function App() {
         </Routes>
       </ErrorBoundary>
       <nav aria-label="Main">
-        <NavLink to="/">Today</NavLink>
-        <NavLink to="/plan">Plan</NavLink>
-        <NavLink to="/modules">Modules</NavLink>
-        <NavLink to="/exams">Exams</NavLink>
+        {tabs.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to}>
+            <Icon aria-hidden />
+            {label}
+          </NavLink>
+        ))}
       </nav>
     </>
   );

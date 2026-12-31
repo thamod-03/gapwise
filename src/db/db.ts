@@ -1,4 +1,5 @@
 import { Dexie, type EntityTable } from 'dexie';
+import { fillColours } from '../lib/colours';
 
 export type Confidence = 1 | 2 | 3 | 4 | 5;
 
@@ -6,6 +7,8 @@ export interface Module {
   id: string;
   name: string;
   confidence: Confidence;
+  /** Which of the app's module colours it uses, from 0. */
+  colour: number;
 }
 
 export interface Topic {
@@ -76,4 +79,10 @@ db.version(3).stores({
 
 db.version(4).stores({
   doneSessions: 'id, date, moduleId',
+});
+
+// Gives modules saved before colours existed one each.
+db.version(5).upgrade(async (transaction) => {
+  const modules = transaction.table<Module>('modules');
+  await modules.bulkPut(fillColours(await modules.toArray()));
 });

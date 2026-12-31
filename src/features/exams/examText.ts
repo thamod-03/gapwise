@@ -8,15 +8,20 @@ export function countdown(date: string, today: Date): string {
   return days === 1 ? 'tomorrow' : `in ${days} days`;
 }
 
-/** Such as "Tuesday 5 January at 09:00, in 5 days (tentative)". */
-export function describeExam({ date, time, confirmed }: Exam, today: Date): string {
+/** Such as "Tuesday 5 January at 09:00". */
+export function describeDate({ date, time }: Exam): string {
   const day = fromDateKey(date).toLocaleDateString('en-GB', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   });
-  const when = `${day}${time && ` at ${time}`}, ${countdown(date, today)}`;
-  return confirmed ? when : `${when} (tentative)`;
+  return `${day}${time && ` at ${time}`}`;
+}
+
+/** Such as "Tuesday 5 January at 09:00, in 5 days (tentative)". */
+export function describeExam(exam: Exam, today: Date): string {
+  const when = `${describeDate(exam)}, ${countdown(exam.date, today)}`;
+  return exam.confirmed ? when : `${when} (tentative)`;
 }
 
 /** The study time between one exam and the next. */
