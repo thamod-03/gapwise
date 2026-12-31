@@ -102,6 +102,39 @@ describe('Exams', () => {
   });
 });
 
+describe('Plan', () => {
+  const now = new Date(2026, 11, 31, 10);
+
+  it('shows sessions on Today and lets hours be changed for one day', async () => {
+    vi.useFakeTimers({ now, toFake: ['Date'] });
+    const id = await addModule({ name: 'Networks', confidence: 3 });
+    await addTopics(id, 'Routing');
+    await saveExam(id, { date: '2027-01-02', time: '', confirmed: false }, '2026-12-31');
+    open();
+    expect(await screen.findAllByRole('link', { name: /^Networks./ })).toHaveLength(6);
+    expect(screen.getByText('Routing')).toBeVisible();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Plan' }));
+    const hours = await screen.findByLabelText('Study time on Thursday 31 December');
+    fireEvent.change(hours, { target: { value: '0' } });
+    expect(await screen.findByText('No study planned')).toBeVisible();
+    fireEvent.change(hours, { target: { value: 'usual' } });
+    expect(await screen.findAllByText('Networks, 6 sessions')).toHaveLength(2);
+  });
+
+  it('changes the normal hours and says which modules are left out', async () => {
+    vi.useFakeTimers({ now, toFake: ['Date'] });
+    const id = await addModule({ name: 'Networks', confidence: 3 });
+    await addModule({ name: 'Statistics', confidence: 3 });
+    await saveExam(id, { date: '2027-01-01', time: '', confirmed: false }, '2026-12-31');
+    open('/plan');
+    expect(await screen.findByText(/Not in the plan yet: Statistics/)).toBeVisible();
+
+    fireEvent.change(screen.getByLabelText('Normal day'), { target: { value: '3' } });
+    expect(await screen.findByText('Networks, 3 sessions')).toBeVisible();
+  });
+});
+
 describe('Modules', () => {
   it('adds a module and clears the form for the next one', async () => {
     open('/modules');

@@ -27,10 +27,20 @@ export interface Exam {
   confirmed: boolean;
 }
 
+/** One row, saved the first time a setting is changed. */
+export interface StudySettings {
+  id: 'study';
+  hoursPerDay: number;
+  sessionMinutes: number;
+  /** Hours for single days, by YYYY-MM-DD. */
+  dayHours: Record<string, number>;
+}
+
 export const db = new Dexie('gapwise') as Dexie & {
   modules: EntityTable<Module, 'id'>;
   topics: EntityTable<Topic, 'id'>;
   exams: EntityTable<Exam, 'moduleId'>;
+  settings: EntityTable<StudySettings, 'id'>;
 };
 
 // People have real data in this database. To change it, add a version; never edit an old one.
@@ -41,4 +51,9 @@ db.version(1).stores({
 
 db.version(2).stores({
   exams: 'moduleId',
+});
+
+db.version(3).stores({
+  topics: 'id, moduleId, position',
+  settings: 'id',
 });
