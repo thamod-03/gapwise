@@ -45,6 +45,10 @@ export function saveExam(
     if (!date) throw new InputError('Choose a date. A rough one is fine.');
     if (date < today)
       throw new InputError('That date has passed. Check the day and year.');
+    // A mistyped year such as 9999 would make a plan too long to show.
+    if (Number(date.split('-')[0]) > Number(today.slice(0, 4)) + 2) {
+      throw new InputError('That date is years away. Check the year.');
+    }
     if (!(await db.modules.get(moduleId))) return;
     await db.exams.put({ moduleId, date, time, confirmed });
   });

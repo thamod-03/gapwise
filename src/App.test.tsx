@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { db } from './db/db';
+import { createBackup } from './features/backup/backup';
 import { saveExam } from './features/exams/examStore';
 import { addModule, addTopics } from './features/modules/moduleStore';
 
@@ -152,6 +153,40 @@ describe('Plan', () => {
 
     fireEvent.change(screen.getByLabelText('Normal day'), { target: { value: '3' } });
     expect(await screen.findByText('Networks, 3 sessions')).toBeVisible();
+  });
+});
+
+describe('Backup', () => {
+  const choose = (text: string) =>
+    fireEvent.change(screen.getByLabelText('Backup file'), {
+      target: { files: [new File([text], 'backup.json')] },
+    });
+
+  it('restores only after asking', async () => {
+    await addModule({ name: 'Networks', confidence: 3 });
+    const backup = JSON.stringify(await createBackup());
+    await addModule({ name: 'Statistics', confidence: 3 });
+    const confirm = vi.fn((question: string) => question === '');
+    vi.stubGlobal('confirm', confirm);
+    open('/backup');
+    await screen.findByLabelText('Backup file');
+
+    choose(backup);
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledOnce());
+    expect(confirm.mock.calls[0]![0]).toContain('replaces the 2 modules');
+    expect(await db.modules.count()).toBe(2);
+
+    confirm.mockReturnValue(true);
+    choose(backup);
+    expect(await screen.findByText('Restored 1 module and 0 topics.')).toBeVisible();
+    expect(await db.modules.count()).toBe(1);
+  });
+
+  it('explains a file it cannot read', async () => {
+    open('/backup');
+    await screen.findByLabelText('Backup file');
+    choose('holiday photos');
+    expect(await screen.findByRole('alert')).toHaveTextContent('not a Gapwise backup');
   });
 });
 
