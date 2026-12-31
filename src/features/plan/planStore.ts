@@ -19,6 +19,8 @@ export interface CurrentPlan {
   today: TodaySession[];
   settings: Required<StudySettings>;
   exams: NamedExam[];
+  /** Each module's colour, by module id. */
+  colours: Record<string, number>;
   /** Names of modules left out because they have no exam date. */
   undated: string[];
   /** Names of modules with topics that no longer fit before the exam. */
@@ -78,6 +80,7 @@ export function getPlan(now: Date): Promise<CurrentPlan> {
       today: markDone(days[0]?.sessions ?? [], doneToday, describe),
       settings,
       exams,
+      colours: Object.fromEntries(modules.map(({ id, colour }) => [id, colour])),
       undated: undated.map((module) => module.name),
       tooFull: planModules
         .filter(

@@ -28,7 +28,7 @@ export function ExamsPage() {
       {upcoming.length > 0 && (
         <section>
           <h2>Coming up</h2>
-          <ol className="exams">
+          <ol className="stack exams">
             {upcoming.map((exam, index) => {
               const next = upcoming[index + 1];
               return (
@@ -44,10 +44,15 @@ export function ExamsPage() {
       {undated.length > 0 && (
         <section>
           <h2>Needs a date</h2>
-          <ul className="exams">
+          <ul className="stack exams">
             {undated.map((module) => (
               <li key={module.id}>
-                <ExamItem moduleId={module.id} name={module.name} today={today} />
+                <ExamItem
+                  moduleId={module.id}
+                  name={module.name}
+                  colour={module.colour}
+                  today={today}
+                />
               </li>
             ))}
           </ul>
@@ -56,7 +61,7 @@ export function ExamsPage() {
       {finished.length > 0 && (
         <section>
           <h2>Finished</h2>
-          <ul className="exams">
+          <ul className="stack exams">
             {finished.map((exam) => (
               <li key={exam.moduleId}>
                 <ExamItem {...exam} exam={exam} today={today} />

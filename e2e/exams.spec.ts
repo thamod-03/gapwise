@@ -22,7 +22,9 @@ test('an exam date is saved and shown on Today', async ({ page }) => {
   await page.reload();
   await page.getByRole('link', { name: 'Today', exact: true }).click();
 
-  await expect(page.getByText('Tuesday 5 January at 09:00, in 5 days')).toBeVisible();
+  const hero = page.getByRole('link', { name: /Next exam/ });
+  await expect(hero).toContainText('in 5 days');
+  await expect(hero).toContainText('Tuesday 5 January at 09:00');
   await expect(page.getByRole('listitem').filter({ hasText: 'Exam' })).toHaveCount(1);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

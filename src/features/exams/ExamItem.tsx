@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
+import { toneClass } from '../../lib/colours';
 import { toDateKey } from '../../lib/dates';
 import { useSubmit } from '../../lib/useSubmit';
 import { deleteExam, saveExam, type ExamDetails, type NamedExam } from './examStore';
@@ -9,12 +10,13 @@ const blank: ExamDetails = { date: '', time: '', confirmed: false };
 interface ExamItemProps {
   moduleId: string;
   name: string;
+  colour: number;
   exam?: NamedExam;
   today: Date;
 }
 
 /** One module's exam, with a form to set or change its date. */
-export function ExamItem({ moduleId, name, exam, today }: ExamItemProps) {
+export function ExamItem({ moduleId, name, colour, exam, today }: ExamItemProps) {
   const id = useId();
   const [draft, setDraft] = useState<ExamDetails | null>(null);
   const { error, submit } = useSubmit();
@@ -27,7 +29,7 @@ export function ExamItem({ moduleId, name, exam, today }: ExamItemProps) {
   }
 
   return (
-    <div className="item">
+    <div className={`tinted ${toneClass(colour)}`}>
       <strong>{name}</strong>
       <p>{exam ? describeExam(exam, today) : 'No date yet'}</p>
       {draft ? (

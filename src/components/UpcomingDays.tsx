@@ -8,7 +8,7 @@ interface UpcomingDaysProps {
 
 export function UpcomingDays({ today, examDates }: UpcomingDaysProps) {
   return (
-    <section>
+    <section className="card">
       <h2>Next two weeks</h2>
       <ol className="days">
         {nextDays(today, 14).map((day, index) => {

@@ -93,6 +93,13 @@ describe('parseBackup', () => {
     expect((await getPlan(now)).settings).toEqual({ ...settings, startTime: '09:00' });
   });
 
+  it('gives modules a colour when an older backup has none', async () => {
+    const good = await fillEverything();
+    const modules = ['a', 'b'].map((id) => ({ id, name: id, confidence: 3 }));
+    await restoreBackup(parse({ ...good, modules }));
+    expect((await db.modules.toArray()).map((module) => module.colour)).toEqual([0, 1]);
+  });
+
   it('leaves out fields it does not know', async () => {
     const good = await fillEverything();
     const parsed = parse({ ...good, modules: [{ ...good.modules[0], extra: 1 }] });

@@ -1,6 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState } from 'react';
-import { Link } from 'react-router';
 import { Page } from '../../components/Page';
 import { toDateKey } from '../../lib/dates';
 import { keepStorage } from '../../lib/keepStorage';
@@ -52,10 +51,10 @@ export function BackupPage() {
   }
 
   return (
-    <Page title="Backup" above={<Link to="/">Today</Link>}>
+    <Page title="Backup" back={{ to: '/', label: 'Today' }}>
       {current && (
         <>
-          <section>
+          <section className="card">
             <h2>Make a backup</h2>
             <p>
               Saves your modules, topics, exams, study hours and progress to a file. On an
@@ -72,7 +71,7 @@ export function BackupPage() {
               </button>
             </div>
           </section>
-          <section>
+          <section className="card">
             <h2>Restore a backup</h2>
             <p>
               Replaces everything on this device with what is in the file. You can also

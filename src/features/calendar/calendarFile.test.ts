@@ -7,6 +7,7 @@ import { calendarFile } from './calendarFile';
 const exam = (name: string, date: string, time = '', confirmed = true): NamedExam => ({
   moduleId: name,
   name,
+  colour: 0,
   date,
   time,
   confirmed,

@@ -13,6 +13,8 @@ export default defineConfig({
       // Ask before updating, so a new version never reloads the page mid-edit.
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      // The font has to be stored too, or it is missing offline.
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
       manifest: {
         id: base,
         name: 'Gapwise',
@@ -21,8 +23,8 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: 'standalone',
-        background_color: '#f6f3fb',
-        theme_color: '#4b2a86',
+        background_color: '#f4f2ee',
+        theme_color: '#f4f2ee',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

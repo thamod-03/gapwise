@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Page } from '../../components/Page';
 import { db } from '../../db/db';
+import { toneClass } from '../../lib/colours';
 import { useToday } from '../../lib/useToday';
 import { useSubmit } from '../../lib/useSubmit';
 import { describeExam } from '../exams/examText';
@@ -54,8 +55,8 @@ export function ModulePage() {
   );
   const today = useToday();
 
-  const back = <Link to="/modules">All modules</Link>;
-  if (module === null) return <Page title="Module not found" above={back} />;
+  const back = { to: '/modules', label: 'All modules' };
+  if (module === null) return <Page title="Module not found" back={back} />;
   if (!module || !topics || exam === undefined) return null;
 
   async function handleDelete() {
@@ -72,8 +73,8 @@ export function ModulePage() {
   }
 
   return (
-    <Page title={module.name} above={back}>
-      <section>
+    <Page title={module.name} back={back} tone={toneClass(module.colour)}>
+      <section className="card">
         {editing ? (
           <ModuleForm
             initial={module}
@@ -89,7 +90,7 @@ export function ModulePage() {
             <p>Confidence {module.confidence} of 5</p>
             <p>
               {exam ? `Exam ${describeExam(exam, today)}. ` : 'No exam date yet. '}
-              <Link to="/exams">{exam ? 'All exams' : 'Add one'}</Link>
+              <Link to="/exams">{exam ? 'Change' : 'Add one'}</Link>
             </p>
             {error && <p role="alert">{error}</p>}
             <div className="actions">
@@ -104,19 +105,25 @@ export function ModulePage() {
         )}
       </section>
       <section>
-        <h2>Topics</h2>
-        {topics.length > 0 && (
-          <>
+        <div className="head">
+          <h2>Topics</h2>
+          {topics.length > 0 && (
             <p>
               {topics.filter((topic) => topic.done).length} of {topics.length} done
             </p>
-            <ul className="topics">
+          )}
+        </div>
+        {topics.length > 0 && (
+          <>
+            <ul className="card topics">
               {topics.map((topic) => (
                 <TopicItem key={topic.id} topic={topic} />
               ))}
             </ul>
           </>
         )}
+      </section>
+      <section className="card">
         <AddTopics moduleId={moduleId} />
       </section>
     </Page>

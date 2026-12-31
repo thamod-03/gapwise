@@ -2,7 +2,7 @@ import { db, type Exam, type Module } from '../../db/db';
 import { InputError } from '../../lib/errors';
 
 export type ExamDetails = Omit<Exam, 'moduleId'>;
-export type NamedExam = Exam & { name: string };
+export type NamedExam = Exam & { name: string; colour: number };
 
 export interface Schedule {
   /** Earliest first. On one day, exams without a time come last. */
@@ -21,9 +21,9 @@ export function getSchedule(): Promise<Schedule> {
 
     return {
       exams: modules
-        .flatMap(({ id, name }) => {
+        .flatMap(({ id, name, colour }) => {
           const exam = byModule.get(id);
-          return exam ? [{ ...exam, name }] : [];
+          return exam ? [{ ...exam, name, colour }] : [];
         })
         .sort(
           (a, b) => sortKey(a).localeCompare(sortKey(b)) || a.name.localeCompare(b.name),
