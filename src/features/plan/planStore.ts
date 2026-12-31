@@ -1,14 +1,15 @@
 import { db, type DoneSession, type StudySettings } from '../../db/db';
 import { toDateKey } from '../../lib/dates';
-import { getSchedule } from '../exams/examStore';
+import { getSchedule, type NamedExam } from '../exams/examStore';
 import { markDone, type TodaySession } from './doneSessions';
-import { buildPlan, type PlanDay, type Session, type StudyTime } from './planner';
+import { buildPlan, type PlanDay, type Session } from './planner';
 
-const defaults: StudySettings = {
+const defaults: Required<StudySettings> = {
   id: 'study',
   hoursPerDay: 6,
   sessionMinutes: 50,
   dayHours: {},
+  startTime: '09:00',
 };
 
 export interface CurrentPlan {
@@ -16,14 +17,18 @@ export interface CurrentPlan {
   days: PlanDay[];
   /** Today's sessions, with the finished ones marked. */
   today: TodaySession[];
-  settings: StudyTime;
+  settings: Required<StudySettings>;
+  exams: NamedExam[];
   /** Names of modules left out because they have no exam date. */
   undated: string[];
   /** Names of modules with topics that no longer fit before the exam. */
   tooFull: string[];
 }
 
-const readSettings = async () => (await db.settings.get('study')) ?? defaults;
+const readSettings = async () => ({
+  ...defaults,
+  ...(await db.settings.get('study')),
+});
 
 export function getPlan(now: Date): Promise<CurrentPlan> {
   const today = toDateKey(now);
@@ -72,6 +77,7 @@ export function getPlan(now: Date): Promise<CurrentPlan> {
       days,
       today: markDone(days[0]?.sessions ?? [], doneToday, describe),
       settings,
+      exams,
       undated: undated.map((module) => module.name),
       tooFull: planModules
         .filter(
@@ -115,7 +121,7 @@ export function untickSession(id: string): Promise<void> {
 }
 
 export function saveStudyTime(
-  changes: Partial<Pick<StudyTime, 'hoursPerDay' | 'sessionMinutes'>>,
+  changes: Partial<Pick<StudySettings, 'hoursPerDay' | 'sessionMinutes' | 'startTime'>>,
 ): Promise<void> {
   return db.transaction('rw', db.settings, async () => {
     await db.settings.put({ ...(await readSettings()), ...changes });

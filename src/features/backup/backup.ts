@@ -75,6 +75,12 @@ const listOf =
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+const optional =
+  (check: Check): Check =>
+  (value) =>
+    value === undefined || check(value);
+
+const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
 const date = matches(/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/);
 
 /** Every field of every table. Rows are rebuilt from these, so nothing else gets in. */
@@ -90,13 +96,14 @@ const fields = {
   exams: {
     moduleId: filled,
     date,
-    time: matches(/^(([01]\d|2[0-3]):[0-5]\d)?$/),
+    time: (value: unknown) => value === '' || matches(clock)(value),
     confirmed: flag,
   },
   settings: {
     id: oneOf('study'),
     hoursPerDay: between(0.5, 24),
     sessionMinutes: between(5, 240),
+    startTime: optional(matches(clock)),
     dayHours: (value: unknown) =>
       isObject(value) &&
       Object.entries(value).every(([day, hours]) => date(day) && between(0, 24)(hours)),
@@ -120,7 +127,11 @@ function readRows(rows: unknown, checks: Record<string, Check>): unknown[] | nul
   );
   if (!valid) return null;
   return rows.map((row) =>
-    Object.fromEntries(Object.keys(checks).map((field) => [field, row[field]])),
+    Object.fromEntries(
+      Object.keys(checks)
+        .filter((field) => row[field] !== undefined)
+        .map((field) => [field, row[field]]),
+    ),
   );
 }
 

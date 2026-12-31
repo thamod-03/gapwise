@@ -156,6 +156,26 @@ describe('Plan', () => {
   });
 });
 
+describe('Reminders', () => {
+  it('makes a file with the chosen start time', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 31, 10), toFake: ['Date'] });
+    const id = await addModule({ name: 'Networks', confidence: 3 });
+    await saveExam(id, { date: '2027-01-02', time: '', confirmed: true }, '2026-12-31');
+    const files: Blob[] = [];
+    URL.createObjectURL = (file) => files.push(file as Blob).toString();
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockReturnValue();
+
+    open('/calendar');
+    fireEvent.change(await screen.findByLabelText('Start studying at'), {
+      target: { value: '18:30' },
+    });
+    click('Exams and study time');
+    expect(await screen.findByText(/Calendar file made/)).toBeVisible();
+    expect(await files[0]!.text()).toContain('DTSTART:20270101T183000');
+    vi.restoreAllMocks();
+  });
+});
+
 describe('Backup', () => {
   const choose = (text: string) =>
     fireEvent.change(screen.getByLabelText('Backup file'), {

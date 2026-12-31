@@ -4,9 +4,9 @@ import { Link } from 'react-router';
 import { Page } from '../../components/Page';
 import { toDateKey } from '../../lib/dates';
 import { keepStorage } from '../../lib/keepStorage';
+import { saveFile } from '../../lib/saveFile';
 import { useSubmit } from '../../lib/useSubmit';
 import { createBackup, parseBackup, restoreBackup, type Backup } from './backup';
-import { saveFile } from './saveFile';
 
 const contents = ({ modules, topics }: Backup) =>
   `${modules.length} ${modules.length === 1 ? 'module' : 'modules'} and ` +
