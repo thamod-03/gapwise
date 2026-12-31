@@ -169,7 +169,7 @@ a {
 }
 
 ul,
-.cards,
+.sessions,
 .plan,
 .exams {
   display: grid;
@@ -223,7 +223,8 @@ ul,
   overflow-wrap: anywhere;
 }
 
-.topic input {
+.topic input,
+.sessions input {
   flex: none;
   width: 1.375rem;
   height: 1.375rem;
@@ -231,7 +232,8 @@ ul,
   accent-color: var(--brand);
 }
 
-.topic input:checked + span {
+.topic input:checked + span,
+.sessions input:checked + span strong {
   text-decoration: line-through;
 }
 
@@ -454,4 +456,60 @@ h3 {
   nav a {
     padding-inline: 0.25rem;
   }
+}
+
+.sessions li {
+  border-radius: 0.75rem;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.sessions label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+}
+
+.sessions label > span {
+  min-width: 0;
+}
+
+.sessions strong,
+.sessions span span {
+  display: block;
+}
+
+.sessions [role='alert'] {
+  padding: 0 1rem 0.875rem;
+}
+
+progress {
+  display: block;
+  width: 100%;
+  height: 0.625rem;
+  margin-block: 0.5rem 0.75rem;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--card);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--card);
+}
+
+progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.warning {
+  margin: 0;
+  color: var(--error);
+  font-weight: 600;
 }

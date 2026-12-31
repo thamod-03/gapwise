@@ -6,7 +6,7 @@ One feature per pull request, in this order. Features 1 to 5 are the first usabl
 2. **Modules and topics** (done): add, edit, delete, set confidence from 1 to 5
 3. **Exams** (done): date and time, marked tentative or confirmed
 4. **Plan generator** (done): daily sessions from exam gaps, confidence and free hours
-5. **Today screen**: tick off sessions, replan missed ones
+5. **Today screen** (done): tick off sessions, replan missed ones
 6. **Backup and restore**: export and import a file
 7. **Calendar export**: study sessions and exams with alerts
 8. **Later**: semesters, assignments, GPA, sync between devices

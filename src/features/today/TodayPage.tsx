@@ -8,8 +8,8 @@ import { useToday } from '../../lib/useToday';
 import { getSchedule } from '../exams/examStore';
 import { describeExam } from '../exams/examText';
 import { getPlan } from '../plan/planStore';
-import { describeSession } from '../plan/planText';
 import { listModules } from '../modules/moduleStore';
+import { SessionItem } from './SessionItem';
 
 export function TodayPage() {
   const today = useToday();
@@ -18,7 +18,9 @@ export function TodayPage() {
 
   const plan = useLiveQuery(() => getPlan(today), [today]);
 
-  const planToday = plan?.days[0];
+  const hasPlan = plan !== undefined && plan.days.length > 0;
+  const sessions = plan?.today ?? [];
+  const doneCount = sessions.filter((session) => session.doneId).length;
   const weakest = modules?.[0];
   const exams = schedule?.exams ?? [];
   const nextExam = exams.find((exam) => exam.date >= toDateKey(today));
@@ -50,26 +52,38 @@ export function TodayPage() {
       )}
       {modules && plan && (
         <section>
-          <h2>{planToday ? "Today's sessions" : 'No study plan yet'}</h2>
-          {planToday ? (
+          <h2>{hasPlan ? "Today's sessions" : 'No study plan yet'}</h2>
+          {hasPlan ? (
             <>
-              {planToday.sessions.length > 0 ? (
-                <ol className="cards">
-                  {planToday.sessions.map((session, index) => (
-                    <li key={index}>
-                      <Link to={`/modules/${session.moduleId}`}>
-                        <strong>{session.name}</strong>
-                        <span>{describeSession(session)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
+              {sessions.length > 0 ? (
+                <>
+                  <p id="progress">
+                    {doneCount === sessions.length
+                      ? `All ${sessions.length} done for today`
+                      : `${doneCount} of ${sessions.length} done`}
+                  </p>
+                  <progress
+                    aria-labelledby="progress"
+                    max={sessions.length}
+                    value={doneCount}
+                  />
+                  <ol className="sessions">
+                    {sessions.map((session, slot) => (
+                      <SessionItem
+                        key={slot}
+                        session={session}
+                        slot={slot}
+                        date={toDateKey(today)}
+                      />
+                    ))}
+                  </ol>
+                </>
               ) : (
                 <p>Nothing planned today.</p>
               )}
               <p className="hint">
-                {planToday.sessions.length > 0 &&
-                  `${plan.settings.sessionMinutes} minutes each, with a short break after. `}
+                {sessions.length > 0 &&
+                  `${plan.settings.sessionMinutes} minutes each, with a short break after. Anything you miss moves to a later day. `}
                 <Link to="/plan">See the full plan</Link>
               </p>
             </>

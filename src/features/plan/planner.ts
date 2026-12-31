@@ -1,5 +1,10 @@
 import { fromDateKey, nextDays, toDateKey } from '../../lib/dates';
 
+export interface PlanTopic {
+  id: string;
+  name: string;
+}
+
 export interface PlanModule {
   id: string;
   name: string;
@@ -7,7 +12,9 @@ export interface PlanModule {
   /** YYYY-MM-DD */
   examDate: string;
   hasTopics: boolean;
-  topicsLeft: string[];
+  topicsLeft: PlanTopic[];
+  /** Sessions finished before today. */
+  sessionsDone: number;
 }
 
 export interface StudyTime {
@@ -22,7 +29,7 @@ export interface Session {
   name: string;
   /** What to do when no topics are listed. */
   task: 'notes' | 'practice' | 'revise';
-  topics: string[];
+  topics: PlanTopic[];
 }
 
 export interface PlanDay {
@@ -52,7 +59,8 @@ function spread<T>(items: T[], count: number): T[][] {
  *
  * Time is shared out by weakness (confidence 1 counts five times as much as 5), working
  * backwards from the last day. Late days can only go to late exams, so those modules get
- * their share there, which leaves the early days to the exams that come first.
+ * their share there, which leaves the early days to the exams that come first. Sessions
+ * already finished count towards a module's share, so missed ones are made up later.
  */
 export function buildPlan(
   allModules: PlanModule[],
@@ -78,7 +86,7 @@ export function buildPlan(
     });
   }
 
-  const given = new Map(modules.map((module) => [module.id, 0]));
+  const given = new Map(modules.map((module) => [module.id, module.sessionsDone]));
   const claim = (module: PlanModule) =>
     (6 - module.confidence) / (given.get(module.id)! + 1);
 
